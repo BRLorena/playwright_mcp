@@ -2,7 +2,9 @@
   "name": "playwright_mcp",
   "version": "1.0.0",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "cleanup:reports": "node ./scripts/cleanup-reports.js"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
