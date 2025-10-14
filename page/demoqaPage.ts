@@ -1,7 +1,7 @@
 import { Page, Locator } from '@playwright/test';
+import { BasePage } from './basePage';
 
-export class DemoQaPage {
-  readonly page: Page;
+export class DemoQaPage extends BasePage {
   readonly widgetsCard: Locator;
   readonly interactionsCard: Locator;
   readonly elementsCard: Locator;
@@ -12,7 +12,7 @@ export class DemoQaPage {
   readonly checkBoxLink: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.widgetsCard = page.locator('div.card-body >> text=Widgets');
     this.interactionsCard = page.locator('div.card-body >> text=Interactions');
     this.elementsCard = page.locator('div.card-body >> text=Elements');
@@ -22,51 +22,51 @@ export class DemoQaPage {
     this.checkBoxLink = page.locator('text=Check Box');
   }
 
-  async goto(url: string) {
-    await this.page.goto(url);
+  async navigateToPage() {
+    await this.goto('https://demoqa.com/');
   }
 
   async openElements() {
-    await this.elementsCard.click();
+    await this.clickElement(this.elementsCard);
   }
 
   async openWidgets() {
-    await this.widgetsCard.click();
+    await this.clickElement(this.widgetsCard);
   }
 
   async openInteractions() {
-    await this.interactionsCard.click();
+    await this.clickElement(this.interactionsCard);
   }
 
   // High-level behavior: navigate to Text Box and submit the form, returning the output values
   async submitTextBox(url: string, data: { name: string; email: string; currentAddress: string; permanentAddress: string }) {
-    await this.page.goto(url);
+    await this.goto(url);
     await this.openElements();
-    await this.page.click('text=Text Box');
+    await this.clickElement(this.page.locator('text=Text Box'));
 
-    await this.page.fill('#userName', data.name);
-    await this.page.fill('#userEmail', data.email);
-    await this.page.fill('#currentAddress', data.currentAddress);
-    await this.page.fill('#permanentAddress', data.permanentAddress);
-    await this.page.click('#submit');
+    await this.fillInput(this.page.locator('#userName'), data.name);
+    await this.fillInput(this.page.locator('#userEmail'), data.email);
+    await this.fillInput(this.page.locator('#currentAddress'), data.currentAddress);
+    await this.fillInput(this.page.locator('#permanentAddress'), data.permanentAddress);
+    await this.clickElement(this.page.locator('#submit'));
 
     // return the visible results
-    const nameText = await this.page.locator('#name').textContent();
-    const emailText = await this.page.locator('#email').textContent();
+    const nameText = await this.getTextContent(this.page.locator('#name'));
+    const emailText = await this.getTextContent(this.page.locator('#email'));
     return { nameText: nameText || '', emailText: emailText || '' };
   }
 
   // High-level behavior: navigate to Check Box and select the Home node, returning the result text
   async selectHomeCheckbox(url: string) {
-    await this.page.goto(url);
+    await this.goto(url);
     await this.openElements();
-    await this.page.click('text=Check Box');
+    await this.clickElement(this.page.locator('text=Check Box'));
 
-    await this.page.click('button[title="Expand all"]');
+    await this.clickElement(this.page.locator('button[title="Expand all"]'));
     // Click the label to toggle the checkbox
-    await this.page.click('label[for="tree-node-home"]');
+    await this.clickElement(this.page.locator('label[for="tree-node-home"]'));
 
-    const resultText = await this.page.locator('.display-result').textContent();
+    const resultText = await this.getTextContent(this.page.locator('.display-result'));
     return resultText || '';
   }
 }
